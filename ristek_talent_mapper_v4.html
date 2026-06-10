@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ristek Talent Mapper | Ultimate Edition</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .view-section { display: none; opacity: 0; transition: opacity 0.4s ease, transform 0.4s ease; transform: translateY(15px); }
+        .view-section.active { display: block; opacity: 1; transform: translateY(0); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .likert-btn { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .likert-btn:hover { transform: scale(1.03); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .likert-btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- NAVBAR -->
+    <nav class="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl shadow-indigo-200 shadow-lg flex items-center justify-center">
+                    <i data-lucide="microscope" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-xl tracking-tight text-slate-900 leading-none">RTM Ultimate</h1>
+                    <p class="text-xs font-bold text-indigo-600 mt-1 uppercase tracking-wider">Dual-Assessment Engine</p>
+                </div>
+            </div>
+            <div id="nav-actions" class="hidden">
+                <button onclick="restartTest()" class="text-sm font-semibold text-slate-500 hover:text-indigo-600 flex items-center gap-2 transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Mulai Ulang
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="flex-grow flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+
+        <!-- ========================================== -->
+        <!-- 1. LANDING VIEW -->
+        <!-- ========================================== -->
+        <div id="view-landing" class="view-section active w-full max-w-3xl mx-auto text-center py-12">
+            <div class="inline-block bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-full text-sm font-semibold mb-6 border border-indigo-100 shadow-sm">
+                Divisi Riset dan Teknologi
+            </div>
+            <h2 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-6 leading-tight">
+                Analisis Karakteristik <br class="hidden sm:block"> & Penalaran Kognitif.
+            </h2>
+            <p class="text-lg text-slate-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+                Asesmen ganda komprehensif yang melacak setiap pola jawaban Anda untuk menghasilkan laporan titik buta (blind spots), gaya hidup, dan distribusi statistik penalaran.
+            </p>
+            
+            <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100 max-w-md mx-auto mb-10 text-left">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i data-lucide="info" class="w-5 h-5 text-indigo-500"></i> Struktur Asesmen
+                </h3>
+                <ul class="space-y-4 text-sm text-slate-600">
+                    <li class="flex items-start gap-3 bg-slate-50 p-3 rounded-xl">
+                        <div class="bg-indigo-100 text-indigo-600 p-2 rounded-lg shrink-0"><i data-lucide="fingerprint" class="w-4 h-4"></i></div>
+                        <div><span class="font-bold text-slate-800 block">Bagian 1: Kepribadian (32 Soal)</span>Skala Likert (Sangat Setuju - Sangat Tidak Setuju).</div>
+                    </li>
+                    <li class="flex items-start gap-3 bg-slate-50 p-3 rounded-xl">
+                        <div class="bg-emerald-100 text-emerald-600 p-2 rounded-lg shrink-0"><i data-lucide="lightbulb" class="w-4 h-4"></i></div>
+                        <div><span class="font-bold text-slate-800 block">Bagian 2: Penalaran Logis (15 Soal)</span>Pilihan Ganda A-E dengan analisis kunci jawaban di akhir.</div>
+                    </li>
+                </ul>
+                <button onclick="startTest()" class="w-full mt-8 bg-indigo-600 hover:bg-indigo-700 text-white text-lg font-bold py-4 rounded-xl transition-all shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 group">
+                    Mulai Asesmen Sekarang
+                    <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. MBTI TEST VIEW (LIKERT SCALE) -->
+        <!-- ========================================== -->
+        <div id="view-mbti" class="view-section w-full max-w-4xl mx-auto">
+            <div class="mb-8">
+                <div class="flex justify-between items-end mb-3">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-500 uppercase tracking-wider flex items-center gap-1"><i data-lucide="fingerprint" class="w-3 h-3"></i> Bagian 1/2: Kepribadian (MBTI)</span>
+                        <h4 id="mbti-progress-text" class="text-lg font-bold text-slate-800 mt-1">Pernyataan 1 / 32</h4>
+                    </div>
+                    <span id="mbti-progress-percentage" class="text-indigo-600 font-bold">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                    <div id="mbti-progress-bar-fill" class="bg-indigo-600 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 min-h-[400px] flex flex-col justify-between">
+                <div class="flex-grow flex items-center justify-center mb-10">
+                    <h3 id="mbti-question-text" class="text-2xl sm:text-3xl font-extrabold text-slate-800 text-center leading-relaxed">Memuat pernyataan...</h3>
+                </div>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <button onclick="handleMBTIAnswer(5)" class="likert-btn flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-emerald-500 text-white border border-emerald-600 gap-1 sm:gap-2 col-span-2 sm:col-span-1">
+                        <i data-lucide="chevrons-up" class="w-5 h-5 sm:w-6 sm:h-6"></i><span class="text-xs sm:text-sm font-bold text-center">Sangat Setuju</span>
+                    </button>
+                    <button onclick="handleMBTIAnswer(4)" class="likert-btn flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-emerald-100 text-emerald-800 border border-emerald-200 gap-1 sm:gap-2">
+                        <i data-lucide="chevron-up" class="w-4 h-4 sm:w-5 sm:h-5"></i><span class="text-xs sm:text-sm font-bold text-center">Setuju</span>
+                    </button>
+                    <button onclick="handleMBTIAnswer(3)" class="likert-btn flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-slate-100 text-slate-600 border border-slate-200 gap-1 sm:gap-2">
+                        <i data-lucide="minus" class="w-4 h-4 sm:w-5 sm:h-5"></i><span class="text-xs sm:text-sm font-bold text-center">Netral</span>
+                    </button>
+                    <button onclick="handleMBTIAnswer(2)" class="likert-btn flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-rose-100 text-rose-800 border border-rose-200 gap-1 sm:gap-2">
+                        <i data-lucide="chevron-down" class="w-4 h-4 sm:w-5 sm:h-5"></i><span class="text-xs sm:text-sm font-bold text-center">Tidak Setuju</span>
+                    </button>
+                    <button onclick="handleMBTIAnswer(1)" class="likert-btn flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-rose-500 text-white border border-rose-600 gap-1 sm:gap-2 col-span-2 sm:col-span-1">
+                        <i data-lucide="chevrons-down" class="w-5 h-5 sm:w-6 sm:h-6"></i><span class="text-xs sm:text-sm font-bold text-center">Sangat Tidak Setuju</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 3. PENALARAN TEST VIEW (MULTIPLE CHOICE) -->
+        <!-- ========================================== -->
+        <div id="view-penalaran" class="view-section w-full max-w-3xl mx-auto">
+            <div class="mb-8">
+                <div class="flex justify-between items-end mb-3">
+                    <div>
+                        <span class="text-xs font-bold text-emerald-500 uppercase tracking-wider flex items-center gap-1"><i data-lucide="lightbulb" class="w-3 h-3"></i> Bagian 2/2: Penalaran Logis</span>
+                        <h4 id="cog-progress-text" class="text-lg font-bold text-slate-800 mt-1">Soal 1 / 15</h4>
+                    </div>
+                    <span id="cog-progress-percentage" class="text-emerald-600 font-bold">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                    <div id="cog-progress-bar-fill" class="bg-emerald-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 min-h-[450px] flex flex-col">
+                <div class="mb-8">
+                    <h3 id="cog-question-text" class="text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed">Memuat soal...</h3>
+                </div>
+                <div id="cog-options-container" class="flex flex-col gap-3"></div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 4. SUPER COMPREHENSIVE RESULT DASHBOARD -->
+        <!-- ========================================== -->
+        <div id="view-result" class="view-section w-full max-w-6xl mx-auto py-4">
+            
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center p-3 bg-indigo-100 text-indigo-600 rounded-full mb-4">
+                    <i data-lucide="file-check-2" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold text-slate-800 mb-2">Laporan Analisis Komprehensif</h2>
+                <p class="text-slate-500">Pemetaan bakat kognitif dan kepribadian berdasarkan pola jawaban spesifik Anda.</p>
+            </div>
+
+            <!-- SECTION 1: EXECUTIVE SUMMARY & THE BELL CURVE -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- MBTI Summary Card -->
+                <div class="bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 rounded-3xl shadow-xl p-8 text-white relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute top-0 right-0 w-48 h-48 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-50 translate-x-1/3 -translate-y-1/3"></div>
+                    <div class="relative z-10">
+                        <p class="text-indigo-200 font-bold tracking-widest uppercase text-xs mb-2">Tipe Kepribadian</p>
+                        <h1 id="res-mbti-type" class="text-6xl font-black mb-1 tracking-tighter">INTJ</h1>
+                        <h3 id="res-profile-title" class="text-xl font-bold text-amber-400 mb-4">The Architect / Mastermind</h3>
+                        <div class="w-full bg-white/10 h-px mb-4"></div>
+                        <p class="text-sm text-indigo-100 leading-relaxed"><i data-lucide="check-circle" class="w-4 h-4 inline mb-0.5 mr-1"></i> Data kepribadian berhasil dienkapsulasi dari 32 titik sampel.</p>
+                    </div>
+                </div>
+
+                <!-- Logic Score & Bell Curve -->
+                <div class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6 relative overflow-hidden flex flex-col">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                                <i data-lucide="brain" class="w-4 h-4"></i> Skor Kognitif
+                            </h3>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span id="cog-final-score" class="text-4xl font-black text-slate-800">0</span>
+                                <span class="text-lg font-bold text-slate-400">/ 15</span>
+                            </div>
+                        </div>
+                        <div id="cog-category-badge" class="px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-700">Baik</div>
+                    </div>
+                    <div class="flex-grow relative w-full h-[140px]">
+                        <canvas id="bellCurveChart"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-400 text-center mt-2 font-medium">Distribusi Normal Populasi (Simulasi) vs Skor Anda</p>
+                </div>
+            </div>
+
+            <!-- SECTION 2 & 3: PEMETAAN POTENSI & KELEMAHAN -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="lg:col-span-2 bg-white rounded-3xl shadow-lg border border-slate-100 p-8">
+                    <h4 class="text-lg font-extrabold text-slate-800 mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i data-lucide="zap" class="w-5 h-5 text-amber-500"></i> Section 2: Pemetaan Potensi & Bakat
+                    </h4>
+                    <p id="res-potensi" class="text-slate-600 leading-relaxed mb-6">Memuat data komprehensif...</p>
+                    
+                    <h5 class="text-sm font-bold text-slate-800 mb-3">Bakat Dominan Terdeteksi:</h5>
+                    <div id="res-bakat" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="bg-rose-50/50 rounded-3xl shadow-sm border border-rose-100 p-8">
+                    <h4 class="text-lg font-extrabold text-rose-800 mb-4 flex items-center gap-2 border-b border-rose-200/50 pb-3">
+                        <i data-lucide="eye-off" class="w-5 h-5 text-rose-500"></i> Section 3: Indeks Kelemahan
+                    </h4>
+                    <ul id="res-kelemahan" class="space-y-3 text-sm text-slate-700 list-disc pl-4 marker:text-rose-400">
+                        <!-- Injected -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SECTION 4: SARAN GAYA HIDUP & REKOMENDASI PERAN -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="bg-emerald-50/30 rounded-3xl shadow-sm border border-emerald-100 p-8">
+                    <h4 class="text-lg font-extrabold text-emerald-800 mb-4 flex items-center gap-2 border-b border-emerald-200/50 pb-3">
+                        <i data-lucide="activity" class="w-5 h-5 text-emerald-500"></i> Section 4: Saran Gaya Hidup
+                    </h4>
+                    <div class="mb-4">
+                        <span class="font-bold text-emerald-900 block text-sm mb-1"><i data-lucide="dumbbell" class="w-4 h-4 inline mr-1"></i> Olahraga Optimal:</span>
+                        <p id="res-olahraga" class="text-sm text-slate-600">...</p>
+                    </div>
+                    <div>
+                        <span class="font-bold text-emerald-900 block text-sm mb-1"><i data-lucide="coffee" class="w-4 h-4 inline mr-1"></i> Aktivitas Harian:</span>
+                        <p id="res-aktivitas" class="text-sm text-slate-600">...</p>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 rounded-3xl shadow-sm border border-indigo-100 p-8">
+                    <h4 class="text-lg font-extrabold text-indigo-900 mb-4 flex items-center gap-2 border-b border-indigo-200/50 pb-3">
+                        <i data-lucide="target" class="w-5 h-5 text-indigo-600"></i> Rekomendasi Peran Organisasi
+                    </h4>
+                    <p class="text-indigo-700 text-sm mb-4">Peran manajerial/teknis yang secara statistik cocok dengan pola pikir Anda:</p>
+                    <ul id="res-roles-list" class="space-y-2 text-sm text-indigo-900 font-medium">
+                        <!-- Injected -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SECTION 5: ANALISIS POLA JAWABAN (TRANSPARENCY REPORT) -->
+            <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 p-6 border-b border-slate-200">
+                    <h4 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="search" class="w-5 h-5 text-indigo-500"></i> Section 5: Analisis Pola Jawaban (Answer Breakdown)
+                    </h4>
+                    <p class="text-sm text-slate-500 mt-1">Transparansi algoritma: Membedah alasan di balik hasil skor Anda.</p>
+                </div>
+                
+                <div class="p-6 md:p-8">
+                    <!-- MBTI Breakdown -->
+                    <div class="mb-8">
+                        <h5 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><span class="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full flex justify-center items-center text-xs">A</span> Rekapitulasi Sikap MBTI</h5>
+                        <div id="mbti-breakdown-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-slate-600">
+                            <!-- Injected -->
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-100 mb-8">
+
+                    <!-- Logic Breakdown -->
+                    <div>
+                        <h5 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><span class="bg-emerald-100 text-emerald-700 w-6 h-6 rounded-full flex justify-center items-center text-xs">B</span> Bedah Logika Kognitif (15 Soal)</h5>
+                        <div id="logic-breakdown-container" class="space-y-4">
+                            <!-- Injected Questions Breakdown -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- SCRIPT 1: DATA MODULE                      -->
+    <!-- ========================================== -->
+    <script id="data-module">
+        // --- 1. MBTI QUESTIONS (32 Items) ---
+        const mbtiQuestions = [
+            // E vs I
+            { id: 1, text: "Saya merasa berenergi setelah menghabiskan waktu bersama banyak orang.", trait: "E", opp: "I" },
+            { id: 2, text: "Saya lebih suka memulai percakapan dengan orang yang baru dikenal.", trait: "E", opp: "I" },
+            { id: 3, text: "Bekerja dalam kelompok yang ramai lebih menyenangkan daripada bekerja sendirian.", trait: "E", opp: "I" },
+            { id: 4, text: "Saya cenderung langsung mengutarakan apa yang saya pikirkan tanpa banyak disaring.", trait: "E", opp: "I" },
+            { id: 5, text: "Saya menikmati menjadi pusat perhatian dalam lingkungan sosial.", trait: "E", opp: "I" },
+            { id: 6, text: "Saya lebih suka berkomunikasi secara langsung/telepon daripada lewat teks/chat.", trait: "E", opp: "I" },
+            { id: 7, text: "Kesunyian dan kesendirian dalam waktu lama membuat saya merasa bosan.", trait: "E", opp: "I" },
+            { id: 8, text: "Saya memiliki lingkaran pertemanan yang luas dan suka menambah teman baru.", trait: "E", opp: "I" },
+            // S vs N
+            { id: 9, text: "Saya lebih fokus pada fakta dan realita yang terjadi saat ini daripada membayangkan masa depan.", trait: "S", opp: "N" },
+            { id: 10, text: "Saya lebih suka hal-hal yang praktis dan bisa langsung diaplikasikan daripada teori abstrak.", trait: "S", opp: "N" },
+            { id: 11, text: "Saat membaca panduan, saya membacanya dengan teliti secara berurutan.", trait: "S", opp: "N" },
+            { id: 12, text: "Saya lebih menghargai pengalaman masa lalu sebagai panduan untuk memecahkan masalah.", trait: "S", opp: "N" },
+            { id: 13, text: "Saya mengingat detail suatu kejadian secara spesifik, bukan sekadar garis besarnya.", trait: "S", opp: "N" },
+            { id: 14, text: "Saya lebih suka instruksi yang jelas dan terperinci daripada instruksi yang membebaskan.", trait: "S", opp: "N" },
+            { id: 15, text: "Saya melihat dunia apa adanya, bukan bagaimana dunia seharusnya.", trait: "S", opp: "N" },
+            { id: 16, text: "Ide-ide liar tanpa rencana eksekusi yang realistis terasa tidak berguna bagi saya.", trait: "S", opp: "N" },
+            // T vs F
+            { id: 17, text: "Keputusan terbaik selalu didasarkan pada logika dan data, bukan emosi.", trait: "T", opp: "F" },
+            { id: 18, text: "Menemukan kebenaran objektif lebih penting daripada menjaga perasaan orang lain.", trait: "T", opp: "F" },
+            { id: 19, text: "Saat teman sedang bermasalah, saya cenderung langsung menawarkan solusi konkret daripada sekadar mendengarkan dan simpati.", trait: "T", opp: "F" },
+            { id: 20, text: "Saya merasa keadilan dan ketegasan lebih penting daripada belas kasih.", trait: "T", opp: "F" },
+            { id: 21, text: "Saya sering menganggap argumen yang emosional itu tidak valid.", trait: "T", opp: "F" },
+            { id: 22, text: "Dalam bekerja, mencapai target kompetensi lebih penting daripada memastikan semua orang merasa nyaman.", trait: "T", opp: "F" },
+            { id: 23, text: "Saya bisa tetap bersikap objektif dan dingin meskipun situasinya sangat emosional.", trait: "T", opp: "F" },
+            { id: 24, text: "Saya lebih suka dipuji karena hasil kerja keras dan kecerdasan saya daripada kebaikan hati saya.", trait: "T", opp: "F" },
+            // J vs P
+            { id: 25, text: "Saya selalu membuat rencana dan jadwal yang rinci sebelum melakukan perjalanan.", trait: "J", opp: "P" },
+            { id: 26, text: "Saya merasa tertekan jika ada perubahan rencana secara mendadak.", trait: "J", opp: "P" },
+            { id: 27, text: "Meja kerja dan barang-barang saya selalu tertata rapi pada tempatnya.", trait: "J", opp: "P" },
+            { id: 28, text: "Saya lebih suka menyelesaikan pekerjaan jauh-jauh hari sebelum tenggat waktu (deadline).", trait: "J", opp: "P" },
+            { id: 29, text: "Memiliki rutinitas yang teratur membuat saya merasa tenang dan terkendali.", trait: "J", opp: "P" },
+            { id: 30, text: "Saya merasa tidak nyaman jika harus membiarkan suatu keputusan menggantung (belum diputuskan).", trait: "J", opp: "P" },
+            { id: 31, text: "Aturan dan struktur sangat penting untuk menjaga segala sesuatunya berjalan lancar.", trait: "J", opp: "P" },
+            { id: 32, text: "Selesaikan dulu semua tanggung jawab, baru bersenang-senang.", trait: "J", opp: "P" }
+        ];
+
+        // --- 2. PENALARAN QUESTIONS (With Explanations) ---
+        const penalaranQuestions = [
+            { text: "KENDARAAN : BENSIN = MANUSIA : ...", options: ["Makanan", "Sepatu", "Rumah", "Pakaian", "Pekerjaan"], answerIndex: 0, explanation: "Analogi fungsi. Kendaraan membutuhkan bensin sebagai sumber energi untuk bergerak, sama halnya manusia membutuhkan makanan sebagai sumber energi." },
+            { text: "Deret angka: 3, 6, 12, 24, ... Angka selanjutnya adalah:", options: ["30", "36", "48", "52", "60"], answerIndex: 2, explanation: "Pola deret ukur: setiap angka dikalikan 2. 24 x 2 = 48." },
+            { text: "Semua anggota divisi Ristek pandai menganalisis. Budi adalah anggota divisi Ristek. Kesimpulannya:", options: ["Budi mungkin pandai menganalisis.", "Budi pandai menganalisis.", "Budi tidak pandai menganalisis.", "Ada anggota Ristek yang tidak pandai menganalisis.", "Tidak dapat ditarik kesimpulan."], answerIndex: 1, explanation: "Silogisme kategorial (Premis Mayor + Minor). Jika Semua A adalah B, dan C adalah A, maka pastilah C adalah B." },
+            { text: "Sinonim dari kata \"ELABORASI\" adalah...", options: ["Peringkasan", "Penjelasan terperinci", "Pembatalan", "Pemotongan", "Penyembunyian"], answerIndex: 1, explanation: "Secara leksikal (KBBI), elaborasi berarti penggarapan secara tekun dan cermat atau penjelasan secara terperinci." },
+            { text: "Jika 5 mesin dapat membuat 5 perangkat dalam 5 menit, berapa waktu yang dibutuhkan 100 mesin untuk membuat 100 perangkat?", options: ["100 menit", "50 menit", "20 menit", "5 menit", "1 menit"], answerIndex: 3, explanation: "Kecepatan 1 mesin membuat 1 perangkat adalah 5 menit. Jika 100 mesin bekerja bersamaan membuat 100 perangkat, waktu yang dibutuhkan tetap 5 menit." },
+            { text: "Antonim dari \"PROGRESIF\" adalah...", options: ["Inovatif", "Maju", "Regresif", "Aktif", "Dinamis"], answerIndex: 2, explanation: "Progresif berarti ke arah kemajuan. Antonimnya adalah regresif yang berarti mundur atau ke arah kemunduran." },
+            { text: "Jika A > B, dan B > C, maka...", options: ["A = C", "A < C", "A > C", "B = C", "Tidak ada hubungan"], answerIndex: 2, explanation: "Hukum transitif matematika dasar. Jika sebuah nilai lebih besar dari nilai tengah, dan nilai tengah lebih besar dari nilai akhir, maka nilai awal lebih besar dari akhir." },
+            { text: "Mana kata yang TIDAK termasuk dalam kelompoknya?", options: ["Meja", "Kursi", "Lemari", "Televisi", "Rak"], answerIndex: 3, explanation: "Televisi adalah alat elektronik, sedangkan yang lainnya adalah perabot/mebel buatan kayu." },
+            { text: "15% dari 200 adalah...", options: ["15", "20", "25", "30", "35"], answerIndex: 3, explanation: "Kalkulasi: (15 / 100) * 200 = 30." },
+            { text: "Jika hujan maka tanah basah. Tanah tidak basah. Maka:", options: ["Hari ini hujan.", "Hari ini tidak hujan.", "Kemarin hujan.", "Hujan akan turun.", "Tanah kering karena matahari."], answerIndex: 1, explanation: "Logika Modus Tollens. Jika P maka Q. Jika bukan Q, maka pastilah bukan P." },
+            { text: "Deret huruf: A, C, E, G, ...", options: ["H", "I", "J", "K", "L"], answerIndex: 1, explanation: "Pola meloncati satu huruf abjad (A, skip B, C, skip D, E...). Setelah G melompati H, maka huruf selanjutnya adalah I." },
+            { text: "Sebuah kereta bergerak dengan kecepatan 60 km/jam. Jarak yang ditempuh dalam 90 menit adalah...", options: ["60 km", "75 km", "80 km", "90 km", "100 km"], answerIndex: 3, explanation: "90 menit = 1,5 jam. Jarak = Kecepatan x Waktu = 60 km/jam x 1,5 jam = 90 km." },
+            { text: "Mana yang merupakan bentuk baku dari kata ini?", options: ["Analisa", "Analisis", "Analiysa", "Analisys", "Analistis"], answerIndex: 1, explanation: "Sesuai PUEBI dan KBBI, bentuk serapan baku yang benar dari kata serapan bahasa Inggris 'analysis' adalah 'analisis', bukan 'analisa'." },
+            { text: "Jika hari ini hari Rabu, maka 100 hari lagi adalah hari...", options: ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"], answerIndex: 4, explanation: "Gunakan modulus 7. 100 dibagi 7 sisa 2. Dua hari setelah Rabu adalah hari Jumat." },
+            { text: "MATA : MELIHAT = TELINGA : ...", options: ["Berjalan", "Berbicara", "Mendengar", "Merasa", "Mencium"], answerIndex: 2, explanation: "Analogi organ dan fungsi utama organ tersebut." }
+        ];
+
+        // --- 3. MBTI PROFILES DATA (SUPER COMPREHENSIVE) ---
+        const genericProfileFallback = {
+            potensiKomprehensif: "Kombinasi dimensi kepribadian Anda menunjukkan kemampuan adaptasi yang unik antara pemrosesan informasi dan pengambilan keputusan. Anda memiliki potensi besar dalam peran yang membutuhkan dinamika dan keseimbangan.",
+            bakat: ["Adaptabilitas", "Komunikasi Fleksibel", "Manajemen Tugas", "Observasi"],
+            indeksKekurangan: [
+                "Kesulitan Menentukan Prioritas: Terkadang bingung memilih fokus utama saat beban kerja menumpuk.",
+                "Inkonsistensi Energi: Performa bergantung pada mood atau kondisi lingkungan sekitar.",
+                "Blind Spot: Kadang mengabaikan detail kecil demi menyelesaikan pekerjaan cepat."
+            ],
+            gayaHidup: {
+                olahraga: "Olahraga kombinasi seperti Jogging, Berenang, atau Yoga untuk menjaga ritme keseimbangan fisik dan mental.",
+                aktivitas: "Mendengarkan podcast, membaca buku ringan, eksplorasi kuliner/tempat baru."
+            },
+            rekomendasiPeran: ["Anggota Divisi", "Staff Operasional", "Fasilitator Program"]
+        };
+
+        const MBTI_Profiles = {
+            "INTJ": {
+                title: "The Architect / Mastermind",
+                potensiKomprehensif: "Kombinasi antara intuisi yang tajam (N) dan logika yang kuat (T) membuat Anda memiliki kemampuan analisis di atas rata-rata. Anda adalah perancang sistem masa depan. Anda mampu melihat pola yang tidak terlihat oleh orang lain dan memproyeksikannya menjadi strategi jangka panjang yang sangat terstruktur.",
+                bakat: ["Berpikir Strategis", "Pemecahan Masalah Kompleks", "Kemandirian Tinggi", "Analisis Data Sistematis"],
+                indeksKekurangan: [
+                    "Perfeksionisme Ekstrem: Sering menunda rilis karena merasa hasil kerja belum sempurna secara teori.",
+                    "Kurang Peka (Blind Spot): Sering mengabaikan dinamika emosi tim demi mengejar efisiensi logis.",
+                    "Arogansi Intelektual: Cenderung merasa paling benar jika sudah selesai menganalisis data secara mandiri."
+                ],
+                gayaHidup: {
+                    olahraga: "Lari maraton jarak jauh, Catur, atau Angkat Beban (Fokus pada ketahanan individu, kalkulasi, dan pencapaian target personal).",
+                    aktivitas: "Membaca jurnal/buku non-fiksi mendalam, membuat jurnal strategi hidup, bermain game simulasi/grand-strategy."
+                },
+                rekomendasiPeran: ["Kepala Divisi Riset", "Lead Data Analyst", "Konseptor Acara Utama", "System Architect"]
+            },
+            "ENTP": {
+                title: "The Debater / Sang Visioner",
+                potensiKomprehensif: "Didorong oleh rasa ingin tahu intelektual yang besar, Anda memproses dunia melalui inovasi (N) dan analisis logis (T). Anda adalah penguji batas yang ahli berargumen dan selalu menemukan cara-cara out-of-the-box yang menantang status quo konvensional.",
+                bakat: ["Brainstorming Inovatif", "Pemikir Cepat (Quick Thinker)", "Adaptasi Kognitif", "Persuasi Logis"],
+                indeksKekurangan: [
+                    "Sangat Argumentatif: Sering dianggap suka membantah walau niat awal hanya untuk menguji sebuah ide (Devil's Advocate).",
+                    "Miskin Eksekusi Detail: Sangat bersemangat saat memulai, namun bosan dan melupakan tahap finishing (eksekusi detail).",
+                    "Tidak Suka Aturan Kaku: Sering melanggar SOP jika dirasa tidak efisien."
+                ],
+                gayaHidup: {
+                    olahraga: "Fencing (Anggar), Bela Diri, atau Tenis (Olahraga yang membutuhkan taktik spontan dan reaksi membaca lawan).",
+                    aktivitas: "Mengikuti debat publik, merakit proyek elektronika/software iseng, bermain board game strategis."
+                },
+                rekomendasiPeran: ["Tech Lead", "Growth Hacker", "Research & Development Specialist"]
+            },
+            // Fallback for demo scaling (Using Object Spread for brevity in demo, normally you'd write out all 16 uniquely)
+            "INTP": { title: "The Logician", ...genericProfileFallback, rekomendasiPeran: ["AI Researcher", "Backend Dev"] },
+            "ENTJ": { title: "The Commander", ...genericProfileFallback, rekomendasiPeran: ["Project Manager", "Head of Engineering"] },
+            "INFJ": { title: "The Advocate", ...genericProfileFallback, rekomendasiPeran: ["Product Owner", "UX Researcher"] },
+            "INFP": { title: "The Mediator", ...genericProfileFallback, rekomendasiPeran: ["UI Designer", "Content Writer"] },
+            "ENFJ": { title: "The Protagonist", ...genericProfileFallback, rekomendasiPeran: ["Scrum Master", "HR / Talent"] },
+            "ENFP": { title: "The Campaigner", ...genericProfileFallback, rekomendasiPeran: ["Creative Director", "UX Designer"] },
+            "ISTJ": { title: "The Logistician", ...genericProfileFallback, rekomendasiPeran: ["QA Engineer", "Database Admin"] },
+            "ISFJ": { title: "The Defender", ...genericProfileFallback, rekomendasiPeran: ["Tech Support", "QA Tester"] },
+            "ESTJ": { title: "The Executive", ...genericProfileFallback, rekomendasiPeran: ["Operations Manager", "Lead QA"] },
+            "ESFJ": { title: "The Consul", ...genericProfileFallback, rekomendasiPeran: ["Event Organizer", "Customer Success"] },
+            "ISTP": { title: "The Virtuoso", ...genericProfileFallback, rekomendasiPeran: ["DevOps Engineer", "Cybersecurity"] },
+            "ISFP": { title: "The Adventurer", ...genericProfileFallback, rekomendasiPeran: ["Visual Designer", "Frontend Dev"] },
+            "ESTP": { title: "The Entrepreneur", ...genericProfileFallback, rekomendasiPeran: ["Sales Tech", "Crisis Manager"] },
+            "ESFP": { title: "The Entertainer", ...genericProfileFallback, rekomendasiPeran: ["Community Manager", "Dev Advocate"] }
+        };
+    </script>
+
+    <!-- ========================================== -->
+    <!-- SCRIPT 2: APP LOGIC & TRACKING ENGINE      -->
+    <!-- ========================================== -->
+    <script id="app-module">
+        // --- Core State Tracking ---
+        const state = {
+            mbtiIndex: 0,
+            penalaranIndex: 0,
+            // Track accumulated scores for MBTI
+            mbtiScores: { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 },
+            // NEW: Detailed tracking arrays for breakdown
+            mbtiSelections: [],       // Stores: { qId, likertValue, contributedTo }
+            penalaranSelections: [],  // Stores: { qId, selectedIndex, isCorrect }
+            charts: { bellCurve: null }
+        };
+
+        const TOTAL_MBTI = mbtiQuestions.length;
+        const TOTAL_COG = penalaranQuestions.length;
+
+        // --- DOM Elements ---
+        const views = {
+            landing: document.getElementById('view-landing'),
+            mbti: document.getElementById('view-mbti'),
+            penalaran: document.getElementById('view-penalaran'),
+            result: document.getElementById('view-result')
+        };
+        const navActions = document.getElementById('nav-actions');
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            switchView('landing');
+        });
+
+        function switchView(viewName) {
+            Object.values(views).forEach(el => el.classList.remove('active'));
+            views[viewName].classList.add('active');
+            navActions.classList.toggle('hidden', viewName === 'landing');
+        }
+
+        function startTest() {
+            // Reset Tracking
+            state.mbtiIndex = 0; state.penalaranIndex = 0;
+            state.mbtiScores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            state.mbtiSelections = []; state.penalaranSelections = [];
+            
+            switchView('mbti');
+            renderMBTIQuestion();
+            window.scrollTo(0,0);
+        }
+
+        function restartTest() {
+            if(confirm("Yakin ingin memulai ulang? Semua tracking data Anda akan dihapus.")) {
+                window.scrollTo(0,0);
+                if(state.charts.bellCurve) state.charts.bellCurve.destroy();
+                switchView('landing');
+            }
+        }
+
+        // --- MBTI LOGIC (LIKERT) ---
+        function renderMBTIQuestion() {
+            const q = mbtiQuestions[state.mbtiIndex];
+            const pct = Math.round((state.mbtiIndex / TOTAL_MBTI) * 100);
+            
+            document.getElementById('mbti-progress-text').innerText = `Pernyataan ${state.mbtiIndex + 1} / ${TOTAL_MBTI}`;
+            document.getElementById('mbti-progress-percentage').innerText = `${pct}%`;
+            document.getElementById('mbti-progress-bar-fill').style.width = `${pct}%`;
+            document.getElementById('mbti-question-text').innerText = `"${q.text}"`;
+        }
+
+        function handleMBTIAnswer(likertValue) {
+            const q = mbtiQuestions[state.mbtiIndex];
+            let contributedTo = "";
+            let pts = 0;
+
+            // Algorithm & Track logic
+            if (likertValue === 5) { state.mbtiScores[q.trait] += 2; contributedTo = q.trait; pts = 2; }
+            else if (likertValue === 4) { state.mbtiScores[q.trait] += 1; contributedTo = q.trait; pts = 1; }
+            else if (likertValue === 3) { contributedTo = "Netral"; pts = 0; }
+            else if (likertValue === 2) { state.mbtiScores[q.opp] += 1; contributedTo = q.opp; pts = 1; }
+            else if (likertValue === 1) { state.mbtiScores[q.opp] += 2; contributedTo = q.opp; pts = 2; }
+
+            // Store detailed answer for Breakdown Section
+            state.mbtiSelections.push({
+                questionId: q.id,
+                likertValue: likertValue,
+                contributedTo: contributedTo,
+                pointsAdded: pts
+            });
+
+            if (state.mbtiIndex < TOTAL_MBTI - 1) {
+                state.mbtiIndex++;
+                renderMBTIQuestion();
+            } else {
+                document.getElementById('mbti-progress-bar-fill').style.width = `100%`;
+                setTimeout(() => { switchView('penalaran'); renderPenalaranQuestion(); window.scrollTo(0,0); }, 300);
+            }
+        }
+
+        // --- PENALARAN LOGIC ---
+        function renderPenalaranQuestion() {
+            const q = penalaranQuestions[state.penalaranIndex];
+            const pct = Math.round((state.penalaranIndex / TOTAL_COG) * 100);
+            
+            document.getElementById('cog-progress-text').innerText = `Soal ${state.penalaranIndex + 1} / ${TOTAL_COG}`;
+            document.getElementById('cog-progress-percentage').innerText = `${pct}%`;
+            document.getElementById('cog-progress-bar-fill').style.width = `${pct}%`;
+            document.getElementById('cog-question-text').innerText = q.text;
+            
+            const abcd = ['A', 'B', 'C', 'D', 'E'];
+            document.getElementById('cog-options-container').innerHTML = q.options.map((opt, idx) => `
+                <button onclick="handlePenalaranAnswer(${idx})" class="group w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 transition-all flex items-center gap-4">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 group-hover:bg-emerald-500 group-hover:text-white flex items-center justify-center font-bold text-slate-500 transition-colors">${abcd[idx]}</span>
+                    <span class="font-medium text-slate-700">${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function handlePenalaranAnswer(selectedIndex) {
+            const q = penalaranQuestions[state.penalaranIndex];
+            const isCorrect = (selectedIndex === q.answerIndex);
+            
+            // Store specific tracking info
+            state.penalaranSelections.push({
+                qIndex: state.penalaranIndex,
+                selectedIndex: selectedIndex,
+                isCorrect: isCorrect
+            });
+
+            if (state.penalaranIndex < TOTAL_COG - 1) {
+                state.penalaranIndex++;
+                renderPenalaranQuestion();
+            } else {
+                document.getElementById('cog-progress-bar-fill').style.width = `100%`;
+                setTimeout(() => { calculateAndRenderFinalDashboard(); }, 300);
+            }
+        }
+
+        // --- CALCULATE & RENDER DASHBOARD ---
+        function calculateAndRenderFinalDashboard() {
+            window.scrollTo(0,0);
+
+            // 1. Logic Scoring
+            const totalCorrect = state.penalaranSelections.filter(ans => ans.isCorrect).length;
+            let catTitle = totalCorrect >= 13 ? "Sangat Baik" : totalCorrect >= 9 ? "Baik" : totalCorrect >= 5 ? "Cukup" : "Perlu Peningkatan";
+            let catColor = totalCorrect >= 13 ? "text-emerald-700 bg-emerald-100" : totalCorrect >= 9 ? "text-blue-700 bg-blue-100" : "text-amber-700 bg-amber-100";
+            
+            document.getElementById('cog-final-score').innerText = totalCorrect;
+            const badge = document.getElementById('cog-category-badge');
+            badge.innerText = catTitle;
+            badge.className = `px-3 py-1 rounded-full text-sm font-bold ${catColor}`;
+
+            // Render Bell Curve 
+            renderBellCurveChart(totalCorrect);
+
+            // 2. MBTI Type Evaluation
+            const a = state.mbtiScores;
+            const c1 = a.E >= a.I ? 'E' : 'I';
+            const c2 = a.S >= a.N ? 'S' : 'N';
+            const c3 = a.T >= a.F ? 'T' : 'F';
+            const c4 = a.J >= a.P ? 'J' : 'P';
+            const finalType = `${c1}${c2}${c3}${c4}`;
+            
+            // 3. Render Profile Data
+            const profile = MBTI_Profiles[finalType] || MBTI_Profiles["INTJ"];
+            document.getElementById('res-mbti-type').innerText = finalType;
+            document.getElementById('res-profile-title').innerText = profile.title;
+            document.getElementById('res-potensi').innerText = profile.potensiKomprehensif;
+            
+            document.getElementById('res-bakat').innerHTML = profile.bakat.map(b => 
+                `<span class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold shadow-sm">${b}</span>`
+            ).join('');
+            
+            document.getElementById('res-kelemahan').innerHTML = profile.indeksKekurangan.map(k => `<li>${k}</li>`).join('');
+            document.getElementById('res-olahraga').innerText = profile.gayaHidup.olahraga;
+            document.getElementById('res-aktivitas').innerText = profile.gayaHidup.aktivitas;
+            
+            document.getElementById('res-roles-list').innerHTML = profile.rekomendasiPeran.map(r => 
+                `<li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-500"></i> ${r}</li>`
+            ).join('');
+
+            // 4. Render Answer Breakdown
+            generateAnswerBreakdown();
+            
+            // Re-init lucide icons for new elements
+            lucide.createIcons();
+            switchView('result');
+        }
+
+        // --- BELL CURVE CHART GENERATION ---
+        function renderBellCurveChart(userScore) {
+            if(state.charts.bellCurve) state.charts.bellCurve.destroy();
+            const ctx = document.getElementById('bellCurveChart').getContext('2d');
+            
+            // Generate standard normal distribution data
+            const labels = Array.from({length: 16}, (_, i) => i);
+            const mean = 7.5; const stdDev = 2.5;
+            // Formula: (1 / (std * sqrt(2*pi))) * exp( -0.5 * ((x-mean)/std)^2 )
+            const normalDist = labels.map(x => (1 / (stdDev * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2)));
+            
+            // Find max for scaling user point
+            const maxY = Math.max(...normalDist);
+            const userDistValue = normalDist[userScore];
+
+            // Create Scatter dataset for User Point
+            const userPointDataset = {
+                type: 'scatter',
+                label: 'Skor Anda',
+                data: [{ x: userScore, y: userDistValue }],
+                backgroundColor: '#ef4444', // Red-500
+                borderColor: '#fff',
+                borderWidth: 2,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                z: 10
+            };
+
+            state.charts.bellCurve = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        userPointDataset,
+                        {
+                            label: 'Distribusi Populasi Rata-rata',
+                            data: normalDist,
+                            borderColor: '#818cf8', // Indigo-400
+                            backgroundColor: 'rgba(129, 140, 248, 0.2)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Skor Logika (0-15)', font: { size: 10 } } },
+                        y: { display: false } // Hide Y axis numbers as they are just probabilities
+                    },
+                    plugins: { tooltip: { enabled: true }, legend: { position: 'bottom', labels: { boxWidth: 10, font:{size:10} } } }
+                }
+            });
+        }
+
+        // --- ANALISIS POLA JAWABAN (BREAKDOWN) ---
+        function generateAnswerBreakdown() {
+            // 1. MBTI Breakdown Stats
+            const counts = { 5:0, 4:0, 3:0, 2:0, 1:0 };
+            const charCounts = {}; // Track which trait got the most 'Strongly Agrees'
+            
+            state.mbtiSelections.forEach(ans => {
+                counts[ans.likertValue]++;
+                if(ans.likertValue >= 4) {
+                    charCounts[ans.contributedTo] = (charCounts[ans.contributedTo] || 0) + 1;
+                }
+            });
+
+            // Find dominant trait driven by 'Sangat Setuju' / 'Setuju'
+            let highestTrait = ""; let highestVal = 0;
+            for(let key in charCounts) { if(charCounts[key] > highestVal) { highestVal = charCounts[key]; highestTrait = key; } }
+
+            let mbtiAnalysisHTML = `
+                <div class="bg-indigo-50/50 border border-indigo-100 p-4 rounded-xl">
+                    <div class="font-bold text-slate-800 text-2xl mb-1">${counts[5]} <span class="text-xs text-slate-500 font-normal">Sangat Setuju</span></div>
+                    <div class="font-bold text-slate-800 text-2xl">${counts[1]} <span class="text-xs text-slate-500 font-normal">Sangat Tidak Setuju</span></div>
+                </div>
+                <div class="bg-slate-50 border border-slate-100 p-4 rounded-xl flex items-center">
+                    <p class="leading-relaxed">Sikap Anda sangat definitif. Anda memberikan jawaban berpendirian teguh (Sangat Setuju/Tidak Setuju) sebanyak <b>${counts[5] + counts[1]} kali</b>. Karakteristik yang paling dominan Anda afirmasi adalah trait <b>[${highestTrait || 'Campuran'}]</b>.</p>
+                </div>
+            `;
+            document.getElementById('mbti-breakdown-container').innerHTML = mbtiAnalysisHTML;
+
+            // 2. Logic Question Review List
+            const logicHTML = state.penalaranSelections.map((ans, idx) => {
+                const q = penalaranQuestions[idx];
+                const abcd = ['A', 'B', 'C', 'D', 'E'];
+                
+                const userAnswerText = q.options[ans.selectedIndex];
+                const correctAnswerText = q.options[q.answerIndex];
+                
+                const icon = ans.isCorrect 
+                    ? `<div class="bg-emerald-100 text-emerald-600 p-2 rounded-lg shrink-0 mt-1"><i data-lucide="check" class="w-4 h-4"></i></div>` 
+                    : `<div class="bg-rose-100 text-rose-600 p-2 rounded-lg shrink-0 mt-1"><i data-lucide="x" class="w-4 h-4"></i></div>`;
+                
+                const border = ans.isCorrect ? "border-emerald-100 bg-emerald-50/20" : "border-rose-100 bg-rose-50/20";
+
+                return `
+                    <div class="border ${border} p-4 sm:p-5 rounded-2xl flex gap-3 sm:gap-4">
+                        ${icon}
+                        <div class="flex-grow">
+                            <p class="font-bold text-slate-800 text-sm mb-2">Soal ${idx + 1}: ${q.text}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">
+                                <div class="bg-white border border-slate-200 p-2 rounded-lg">Jawaban Anda: <b class="${ans.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${abcd[ans.selectedIndex]}. ${userAnswerText}</b></div>
+                                <div class="bg-white border border-slate-200 p-2 rounded-lg">Kunci Jawaban: <b class="text-slate-800">${abcd[q.answerIndex]}. ${correctAnswerText}</b></div>
+                            </div>
+                            <div class="bg-indigo-50 border border-indigo-100 p-3 rounded-lg text-xs text-indigo-900 leading-relaxed">
+                                <b>Penjelasan:</b> ${q.explanation}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('logic-breakdown-container').innerHTML = logicHTML;
+        }
+    </script>
+</body>
+</html>
